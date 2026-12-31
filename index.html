@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>CBC Aoulef 2026 - تطبيق إدارة الموظفين والحضور</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --primary:#4338ca;
+  --primary-dark:#312e81;
+  --primary-light:#6366f1;
+  --bg:#eef0fb;
+  --card:#ffffff;
+  --green:#16a34a;
+  --red:#dc2626;
+  --orange:#f59e0b;
+  --gray:#6b7280;
+}
+*{box-sizing:border-box;}
+body{
+  font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+  background:var(--bg);
+  margin:0;
+  color:#1f2937;
+}
+header{
+  background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;
+  text-align:center;
+  padding:22px 10px 14px;
+}
+header h1{margin:4px 0;font-size:26px;}
+header p{margin:2px 0;font-size:14px;opacity:.9;}
+#logoBox{
+  margin:8px auto;width:90px;height:90px;border-radius:50%;
+  background:#fff3;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;cursor:pointer;border:2px dashed #fff8;
+}
+#logoBox img{width:100%;height:100%;object-fit:cover;}
+nav{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+  background:var(--card);padding:10px;position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 6px #0001;
+}
+nav button{
+  background:#eef0fb;border:none;padding:10px 16px;border-radius:10px;
+  cursor:pointer;font-size:14px;font-weight:600;color:var(--primary-dark);
+  transition:.2s;
+}
+nav button.active, nav button:hover{background:var(--primary);color:#fff;}
+.tab{display:none;max-width:1100px;margin:18px auto;padding:0 12px;}
+.tab.active{display:block;}
+.card{
+  background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px;
+  box-shadow:0 2px 10px #0001;
+}
+.card h2{margin-top:0;color:var(--primary-dark);border-bottom:2px solid #eee;padding-bottom:8px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:700px){.grid{grid-template-columns:1fr;}}
+label{display:block;font-weight:600;margin-bottom:5px;font-size:13px;color:#374151;}
+input,select,textarea{
+  width:100%;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;
+  font-size:14px;font-family:inherit;background:#fafafa;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--primary-light);background:#fff;}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;border:none;border-radius:8px;
+  padding:9px 16px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;
+  background:var(--primary);margin:4px 4px 0 0;transition:.15s;
+}
+.btn:hover{filter:brightness(1.1);}
+.btn.green{background:var(--green);}
+.btn.red{background:var(--red);}
+.btn.orange{background:var(--orange);}
+.btn.gray{background:var(--gray);}
+.btn.outline{background:#fff;color:var(--primary);border:1px solid var(--primary);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{border:1px solid #e5e7eb;padding:7px 8px;text-align:center;}
+th{background:var(--primary);color:#fff;position:sticky;top:0;}
+tr:nth-child(even){background:#f8f9ff;}
+.search-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.search-bar input,.search-bar select{flex:1;min-width:150px;}
+.badge{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;}
+.badge.in{background:var(--green);}
+.badge.out{background:var(--orange);}
+.badge.absent{background:var(--red);}
+footer{
+  text-align:center;padding:16px;color:#444;font-size:13px;background:#e3e6f7;margin-top:30px;
+}
+footer b{color:var(--primary-dark);}
+.qrwrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;}
+#reader{width:320px;max-width:100%;border-radius:10px;overflow:hidden;}
+.scan-result{
+  margin-top:10px;padding:12px;border-radius:10px;background:#f0fdf4;border:1px solid var(--green);
+  font-size:14px;
+}
+.modal-bg{
+  display:none;position:fixed;inset:0;background:#0008;z-index:200;
+  align-items:center;justify-content:center;
+}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:20px;max-width:480px;width:92%;max-height:88vh;overflow:auto;}
+.actions-cell{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;}
+.actions-cell button{padding:5px 8px;font-size:12px;margin:0;}
+.small{font-size:12px;color:var(--gray);}
+.tag{display:inline-block;background:#eef0fb;color:var(--primary-dark);padding:2px 8px;border-radius:6px;font-size:12px;margin:2px;}
+#empCardPreview{
+  width:340px;border:2px solid var(--primary);border-radius:14px;padding:14px;text-align:center;background:#fff;
+}
+#empCardPreview h3{margin:6px 0;color:var(--primary-dark);}
+.print-only{display:none;}
+@media print{
+  nav,header,footer,.no-print{display:none !important;}
+  .print-only{display:block !important;}
+  body{background:#fff;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div id="logoBox" onclick="document.getElementById('logoInput').click()">
+    <span id="logoPlaceholder" style="font-size:13px;">إدراج شعار<br>مكان العمل</span>
+    <img id="logoImg" style="display:none;">
+  </div>
+  <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="saveLogo(event)">
+  <h1>CBC Aoulef 2026</h1>
+  <p>تطبيق إدارة الموظفين والحضور اليومي بتقنية QR Code</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('dashboard',this)">🏠 الرئيسية</button>
+  <button onclick="showTab('addEmp',this)">➕ إضافة/تعديل موظف</button>
+  <button onclick="showTab('employees',this)">👥 سجل الموظفين</button>
+  <button onclick="showTab('scan',this)">📷 تسجيل الحضور (QR)</button>
+  <button onclick="showTab('attendance',this)">🕒 الجدول اليومي للحضور</button>
+  <button onclick="showTab('leave',this)">📋 الغياب والعطل</button>
+</nav>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashboard" class="tab active">
+  <div class="card">
+    <h2>نظرة عامة - <span id="todayDateBox"></span></h2>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);">
+      <div class="card" style="text-align:center;background:#eef0fb;"><div style="font-size:13px;">عدد الموظفين</div><div id="statTotal" style="font-size:28px;font-weight:800;color:var(--primary);">0</div></div>
+      <div class="card" style="text-align:center;background:#ecfdf5;"><div style="font-size:13px;">حاضرون اليوم</div><div id="statPresent" style="font-size:28px;font-weight:800;color:var(--green);">0</div></div>
+      <div class="card" style="text-align:center;background:#fef2f2;"><div style="font-size:13px;">غائبون / في عطلة</div><div id="statAbsent" style="font-size:28px;font-weight:800;color:var(--red);">0</div></div>
+      <div class="card" style="text-align:center;background:#fff7ed;"><div style="font-size:13px;">في مهمة عمل</div><div id="statMission" style="font-size:28px;font-weight:800;color:var(--orange);">0</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>إدارة قاعدة البيانات</h2>
+    <button class="btn green" onclick="exportDB()">💾 تصدير نسخة احتياطية (JSON)</button>
+    <button class="btn outline" onclick="document.getElementById('importDBInput').click()">📂 استيراد نسخة احتياطية</button>
+    <input type="file" id="importDBInput" accept=".json" style="display:none" onchange="importDB(event)">
+    <button class="btn red" onclick="if(confirm('سيتم حذف جميع البيانات نهائياً، هل أنت متأكد؟'))resetAllData()">🗑️ تصفير قاعدة البيانات</button>
+  </div>
+</div>
+
+<!-- ================= ADD / EDIT EMPLOYEE ================= -->
+<div id="addEmp" class="tab">
+  <div class="card">
+    <h2 id="empFormTitle">➕ إضافة / تعديل بيانات الموظف</h2>
+    <input type="hidden" id="empId">
+    <div class="grid">
+      <div><label>الاسم الكامل</label><input id="f_name" placeholder="مثال: أحمد بن علي"></div>
+      <div><label>تاريخ الميلاد</label><input id="f_dob" type="date"></div>
+
+      <div><label>مكان الميلاد</label><input id="f_pob"></div>
+      <div><label>الوظيفة</label><input id="f_job" placeholder="مثال: محاسب، إداري..."></div>
+
+      <div><label>الرتبة</label><input id="f_grade"></div>
+      <div><label>المنصب العالي (إن وجد)</label><input id="f_highpos"></div>
+
+      <div><label>تاريخ التنصيب في المنصب العالي</label><input id="f_highpos_date" type="date"></div>
+      <div><label>تاريخ الترقية في الرتبة</label><input id="f_promo_date" type="date"></div>
+
+      <div><label>تاريخ أول تنصيب</label><input id="f_first_date" type="date"></div>
+      <div><label>عدد الدرجات المتحصل عليها</label><input id="f_degrees" type="number" min="0"></div>
+
+      <div><label>رقم الهاتف</label><input id="f_phone" type="tel"></div>
+      <div><label>البريد الإلكتروني</label><input id="f_email" type="email"></div>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn green" onclick="saveEmployee()">💾 حفظ بيانات الموظف</button>
+      <button class="btn gray" onclick="clearEmpForm()">↩️ إفراغ النموذج</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EMPLOYEES LIST ================= -->
+<div id="employees" class="tab">
+  <div class="card">
+    <h2>👥 سجل الموظفين</h2>
+    <div class="search-bar">
+      <input id="empSearch" placeholder="بحث بالاسم أو الوظيفة..." oninput="renderEmployees()">
+      <button class="btn outline" onclick="printSection('empTableWrap','سجل الموظفين')">🖨️ طباعة</button>
+      <button class="btn" onclick="exportEmployeesWord()">📄 تصدير Word</button>
+      <button class="btn red" onclick="exportEmployeesPDF()">📕 تصدير PDF</button>
+    </div>
+    <div id="empTableWrap" style="overflow:auto;max-height:60vh;">
+      <table id="empTable">
+        <thead><tr>
+          <th>الاسم الكامل</th><th>تاريخ الميلاد</th><th>الوظيفة</th><th>الرتبة</th><th>الهاتف</th><th>البريد</th><th>QR</th><th>إجراءات</th>
+        </tr></thead>
+        <tbody id="empTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= QR SCAN / ATTENDANCE INPUT ================= -->
+<div id="scan" class="tab">
+  <div class="card">
+    <h2>📷 تسجيل الحضور والانصراف عبر QR Code</h2>
+    <p class="small">وجّه الكاميرا نحو بطاقة الموظف (QR) لتسجيل الحضور تلقائياً حسب الفترة والوقت الحالي.</p>
+    <div class="qrwrap">
+      <div>
+        <div id="reader"></div>
+        <button class="btn" onclick="startScanner()">▶️ تشغيل الكاميرا</button>
+        <button class="btn gray" onclick="stopScanner()">⏹️ إيقاف الكاميرا</button>
+        <div id="scanResult" class="scan-result" style="display:none;"></div>
+      </div>
+      <div>
+        <h3>تسجيل يدوي (بدون كاميرا)</h3>
+        <label>اختر الموظف</label>
+        <select id="manualEmpSelect"></select>
+        <div style="margin-top:8px;">
+          <button class="btn green" onclick="manualCheck('morning_in')">حضور صباحي</button>
+          <button class="btn orange" onclick="manualCheck('morning_out')">انصراف صباحي</button>
+          <button class="btn green" onclick="manualCheck('evening_in')">حضور مسائي</button>
+          <button class="btn orange" onclick="manualCheck('evening_out')">انصراف مسائي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🪪 بطاقات QR للموظفين</h2>
+    <div class="search-bar">
+      <select id="cardEmpSelect"></select>
+      <button class="btn" onclick="showCard()">عرض البطاقة</button>
+      <button class="btn outline" onclick="printSection('cardArea','بطاقة موظف')">🖨️ طباعة البطاقة</button>
+    </div>
+    <div id="cardArea" style="margin-top:14px;">
+      <div id="empCardPreview" style="display:none;">
+        <h3 id="card_app_name">CBC Aoulef 2026</h3>
+        <div id="card_qr"></div>
+        <h3 id="card_name"></h3>
+        <div class="small" id="card_dob"></div>
+        <div class="small" id="card_job"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DAILY ATTENDANCE TABLE ================= -->
+<div id="attendance" class="tab">
+  <div class="card">
+    <h2>🕒 الجدول اليومي للحضور</h2>
+    <div class="search-bar">
+      <input id="attDate" type="date">
+      <button class="btn" onclick="renderAttendance()">عرض</button>
+      <button class="btn outline" onclick="printSection('attTableWrap','الجدول اليومي للحضور')">🖨️ طباعة</button>
+      <button class="btn" onclick="exportAttendanceWord()">📄 تصدير Word</button>
+      <button class="btn red" onclick="exportAttendancePDF()">📕 تصدير PDF</button>
+    </div>
+    <div id="attTableWrap" style="overflow:auto;max-height:60vh;">
+      <table>
+        <thead><tr>
+          <th>الاسم الكامل</th><th>الوظيفة</th>
+          <th>حضور صباحي</th><th>انصراف صباحي</th>
+          <th>حضور مسائي</th><th>انصراف مسائي</th>
+          <th>الحالة</th><th>حذف</th>
+        </tr></thead>
+        <tbody id="attTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LEAVE / ABSENCE ================= -->
+<div id="leave" class="tab">
+  <div class="card">
+    <h2>📋 تسجيل الغياب / العطل</h2>
+    <div class="grid">
+      <div><label>الموظف</label><select id="lv_emp"></select></div>
+      <div><label>نوع الغياب</label>
+        <select id="lv_type">
+          <option value="عطلة أمومة">عطلة أمومة</option>
+          <option value="عطلة مرضية">عطلة مرضية</option>
+          <option value="عطلة سنوية">عطلة سنوية</option>
+          <option value="عطلة متبقية">عطلة متبقية</option>
+          <option value="غير مبرر">غير مبرر (غير معذور)</option>
+          <option value="مرخص له">مرخص له</option>
+          <option value="مهمة عمل">في مهمة عمل</option>
+        </select>
+      </div>
+      <div><label>تاريخ البداية</label><input id="lv_start" type="date"></div>
+      <div><label>تاريخ النهاية</label><input id="lv_end" type="date"></div>
+      <div style="grid-column:1/-1;"><label>ملاحظات</label><textarea id="lv_note" rows="2"></textarea></div>
+    </div>
+    <button class="btn green" onclick="saveLeave()">💾 حفظ</button>
+  </div>
+
+  <div class="card">
+    <h2>سجل الغياب والعطل</h2>
+    <div class="search-bar">
+      <button class="btn outline" onclick="printSection('leaveTableWrap','سجل الغياب والعطل')">🖨️ طباعة</button>
+      <button class="btn" onclick="exportLeaveWord()">📄 تصدير Word</button>
+      <button class="btn red" onclick="exportLeavePDF()">📕 تصدير PDF</button>
+    </div>
+    <div id="leaveTableWrap" style="overflow:auto;max-height:55vh;">
+      <table>
+        <thead><tr><th>الموظف</th><th>النوع</th><th>من</th><th>إلى</th><th>ملاحظات</th><th>حذف</th></tr></thead>
+        <tbody id="leaveTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="modal-bg" id="previewModal">
+  <div class="modal">
+    <h3>معاينة الموظف</h3>
+    <div id="previewContent"></div>
+    <button class="btn gray" onclick="closePreview()">إغلاق</button>
+  </div>
+</div>
+
+<footer>
+  <div>مصمم البرنامج: <b>بلوافي عبد المالك</b> | البريد الإلكتروني: maloukpibelouafi.google.com</div>
+  <div style="margin-top:6px;font-weight:700;">الرقابة الميزانياتية أولف</div>
+</footer>
+
+<script>
+/* ===================== أدوات عامة ===================== */
+const AR_TO_FR_DIGITS = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+function frDate(d){ // تاريخ بالأرقام الفرنسية (لاتينية) صيغة يوم/شهر/سنة
+  if(!d) return '';
+  const dt = new Date(d);
+  if(isNaN(dt)) return d;
+  const dd=String(dt.getDate()).padStart(2,'0');
+  const mm=String(dt.getMonth()+1).padStart(2,'0');
+  const yy=dt.getFullYear();
+  return `${dd}/${mm}/${yy}`;
+}
+function nowTime(){
+  const d=new Date();
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function uid(){ return 'e'+Date.now()+Math.floor(Math.random()*1000); }
+
+/* ===================== قاعدة البيانات (localStorage) ===================== */
+const DB_KEY='cbc_aoulef_db_v1';
+function loadDB(){
+  let d = localStorage.getItem(DB_KEY);
+  if(!d){
+    d = JSON.stringify({employees:[],attendance:[],leaves:[],logo:null});
+    localStorage.setItem(DB_KEY,d);
+  }
+  return JSON.parse(d);
+}
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+let DB = loadDB();
+
+/* ===================== التنقل بين التبويبات ===================== */
+function showTab(id, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(id==='employees') renderEmployees();
+  if(id==='attendance'){ document.getElementById('attDate').value=todayISO(); renderAttendance(); }
+  if(id==='leave') renderLeave();
+  if(id==='scan') refreshSelects();
+  if(id==='dashboard') renderDashboard();
+}
+
+/* ===================== الشعار ===================== */
+function saveLogo(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    DB.logo=ev.target.result; saveDB(DB); applyLogo();
+  };
+  reader.readAsDataURL(file);
+}
+function applyLogo(){
+  if(DB.logo){
+    document.getElementById('logoImg').src=DB.logo;
+    document.getElementById('logoImg').style.display='block';
+    document.getElementById('logoPlaceholder').style.display='none';
+  }
+}
+
+/* ===================== إدارة الموظفين ===================== */
+function clearEmpForm(){
+  ['f_name','f_dob','f_pob','f_job','f_grade','f_highpos','f_highpos_date','f_promo_date','f_first_date','f_degrees','f_phone','f_email'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('empId').value='';
+  document.getElementById('empFormTitle').textContent='➕ إضافة / تعديل بيانات الموظف';
+}
+function saveEmployee(){
+  const name=document.getElementById('f_name').value.trim();
+  if(!name){alert('الرجاء إدخال الاسم الكامل');return;}
+  const id=document.getElementById('empId').value || uid();
+  const emp={
+    id,
+    name,
+    dob:document.getElementById('f_dob').value,
+    pob:document.getElementById('f_pob').value,
+    job:document.getElementById('f_job').value,
+    grade:document.getElementById('f_grade').value,
+    highpos:document.getElementById('f_highpos').value,
+    highpos_date:document.getElementById('f_highpos_date').value,
+    promo_date:document.getElementById('f_promo_date').value,
+    first_date:document.getElementById('f_first_date').value,
+    degrees:document.getElementById('f_degrees').value,
+    phone:document.getElementById('f_phone').value,
+    email:document.getElementById('f_email').value
+  };
+  const idx=DB.employees.findIndex(x=>x.id===id);
+  if(idx>=0) DB.employees[idx]=emp; else DB.employees.push(emp);
+  saveDB(DB);
+  alert('تم حفظ بيانات الموظف بنجاح');
+  clearEmpForm();
+  renderEmployees(); refreshSelects(); renderDashboard();
+}
+function editEmployee(id){
+  const emp=DB.employees.find(x=>x.id===id);
+  if(!emp) return;
+  document.getElementById('empId').value=emp.id;
+  document.getElementById('f_name').value=emp.name||'';
+  document.getElementById('f_dob').value=emp.dob||'';
+  document.getElementById('f_pob').value=emp.pob||'';
+  document.getElementById('f_job').value=emp.job||'';
+  document.getElementById('f_grade').value=emp.grade||'';
+  document.getElementById('f_highpos').value=emp.highpos||'';
+  document.getElementById('f_highpos_date').value=emp.highpos_date||'';
+  document.getElementById('f_promo_date').value=emp.promo_date||'';
+  document.getElementById('f_first_date').value=emp.first_date||'';
+  document.getElementById('f_degrees').value=emp.degrees||'';
+  document.getElementById('f_phone').value=emp.phone||'';
+  document.getElementById('f_email').value=emp.email||'';
+  document.getElementById('empFormTitle').textContent='✏️ تعديل بيانات: '+emp.name;
+  showTab('addEmp', document.querySelectorAll('nav button')[1]);
+}
+function deleteEmployee(id){
+  if(!confirm('هل تريد حذف هذا الموظف نهائياً؟')) return;
+  DB.employees=DB.employees.filter(x=>x.id!==id);
+  saveDB(DB); renderEmployees(); refreshSelects(); renderDashboard();
+}
+function previewEmployee(id){
+  const e=DB.employees.find(x=>x.id===id);
+  if(!e) return;
+  document.getElementById('previewContent').innerHTML=`
+    <table style="width:100%;font-size:14px;">
+      <tr><th>الاسم الكامل</th><td>${e.name||''}</td></tr>
+      <tr><th>تاريخ الميلاد</th><td>${frDate(e.dob)}</td></tr>
+      <tr><th>مكان الميلاد</th><td>${e.pob||''}</td></tr>
+      <tr><th>الوظيفة</th><td>${e.job||''}</td></tr>
+      <tr><th>الرتبة</th><td>${e.grade||''}</td></tr>
+      <tr><th>المنصب العالي</th><td>${e.highpos||''}</td></tr>
+      <tr><th>تاريخ التنصيب بالمنصب العالي</th><td>${frDate(e.highpos_date)}</td></tr>
+      <tr><th>تاريخ الترقية بالرتبة</th><td>${frDate(e.promo_date)}</td></tr>
+      <tr><th>تاريخ أول تنصيب</th><td>${frDate(e.first_date)}</td></tr>
+      <tr><th>عدد الدرجات</th><td>${e.degrees||''}</td></tr>
+      <tr><th>الهاتف</th><td>${e.phone||''}</td></tr>
+      <tr><th>البريد الإلكتروني</th><td>${e.email||''}</td></tr>
+    </table>`;
+  document.getElementById('previewModal').classList.add('show');
+}
+function closePreview(){ document.getElementById('previewModal').classList.remove('show'); }
+
+function renderEmployees(){
+  const q=(document.getElementById('empSearch')?.value||'').toLowerCase();
+  const tbody=document.getElementById('empTableBody');
+  tbody.innerHTML='';
+  DB.employees.filter(e=> (e.name||'').toLowerCase().includes(q) || (e.job||'').toLowerCase().includes(q) )
+  .forEach(e=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${e.name||''}</td>
+      <td>${frDate(e.dob)}</td>
+      <td>${e.job||''}</td>
+      <td>${e.grade||''}</td>
+      <td>${e.phone||''}</td>
+      <td>${e.email||''}</td>
+      <td><span class="tag" style="cursor:pointer" onclick="showTab('scan',document.querySelectorAll('nav button')[3]);document.getElementById('cardEmpSelect').value='${e.id}';showCard();">عرض QR</span></td>
+      <td class="actions-cell">
+        <button class="btn gray" onclick="previewEmployee('${e.id}')">👁️ معاينة</button>
+        <button class="btn" onclick="editEmployee('${e.id}')">✏️ تعديل</button>
+        <button class="btn red" onclick="deleteEmployee('${e.id}')">🗑️ حذف</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ===================== القوائم المنسدلة المرتبطة بالموظفين ===================== */
+function refreshSelects(){
+  const opts = DB.employees.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  ['manualEmpSelect','cardEmpSelect','lv_emp'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML='<option value="">-- اختر الموظف --</option>'+opts;
+  });
+}
+
+/* ===================== بطاقة QR ===================== */
+function showCard(){
+  const id=document.getElementById('cardEmpSelect').value;
+  const e=DB.employees.find(x=>x.id===id);
+  if(!e){alert('اختر موظفاً أولاً');return;}
+  const box=document.getElementById('empCardPreview');
+  box.style.display='block';
+  document.getElementById('card_name').textContent=e.name;
+  document.getElementById('card_dob').textContent='تاريخ الميلاد: '+frDate(e.dob);
+  document.getElementById('card_job').textContent='الوظيفة: '+(e.job||'');
+  document.getElementById('card_qr').innerHTML='';
+  const payload=JSON.stringify({id:e.id,name:e.name,dob:e.dob,job:e.job});
+  new QRCode(document.getElementById('card_qr'), {text:payload, width:160, height:160});
+}
+
+/* ===================== الحضور عبر QR / يدوي ===================== */
+function periodNow(){
+  const h=new Date().getHours();
+  return h<13 ? 'morning' : 'evening'; // قبل 13:00 صباحي وإلا مسائي (قابل للتعديل)
+}
+function getTodayRecord(empId){
+  const date=todayISO();
+  let rec=DB.attendance.find(a=>a.empId===empId && a.date===date);
+  if(!rec){
+    rec={empId,date,morning_in:'',morning_out:'',evening_in:'',evening_out:''};
+    DB.attendance.push(rec);
+  }
+  return rec;
+}
+function registerAttendance(empId){
+  const e=DB.employees.find(x=>x.id===empId);
+  if(!e) return null;
+  const rec=getTodayRecord(empId);
+  const p=periodNow();
+  let field;
+  if(p==='morning'){ field = rec.morning_in ? 'morning_out' : 'morning_in'; }
+  else { field = rec.evening_in ? 'evening_out' : 'evening_in'; }
+  if(rec[field]){ // already filled both -> overwrite the last one as correction, or notify
+    field = field.includes('in') ? field.replace('in','out') : field;
+  }
+  rec[field]=nowTime();
+  saveDB(DB);
+  renderDashboard();
+  return {emp:e, field, time:rec[field]};
+}
+function manualCheck(field){
+  const id=document.getElementById('manualEmpSelect').value;
+  if(!id){alert('اختر موظفاً');return;}
+  const rec=getTodayRecord(id);
+  rec[field]=nowTime();
+  saveDB(DB);
+  alert('تم تسجيل: '+fieldLabel(field)+' الساعة '+rec[field]);
+  renderDashboard();
+}
+function fieldLabel(f){
+  return {morning_in:'حضور صباحي',morning_out:'انصراف صباحي',evening_in:'حضور مسائي',evening_out:'انصراف مسائي'}[f]||f;
+}
+
+let html5QrCode;
+function startScanner(){
+  refreshSelects();
+  html5QrCode = new Html5Qrcode("reader");
+  Html5Qrcode.getCameras().then(cams=>{
+    if(!cams || !cams.length){ alert('لم يتم العثور على كاميرا'); return; }
+    html5QrCode.start(cams[0].id, {fps:10, qrbox:220}, (decodedText)=>{
+      try{
+        const data=JSON.parse(decodedText);
+        const result=registerAttendance(data.id);
+        const box=document.getElementById('scanResult');
+        box.style.display='block';
+        if(result){
+          box.innerHTML=`✅ <b>${result.emp.name}</b><br>تم تسجيل: ${fieldLabel(result.field)} الساعة ${result.time} - ${frDate(todayISO())}`;
+        } else {
+          box.innerHTML='⚠️ الموظف غير موجود في القاعدة';
+        }
+      }catch(err){
+        document.getElementById('scanResult').style.display='block';
+        document.getElementById('scanResult').innerHTML='⚠️ رمز QR غير صالح';
+      }
+    }, ()=>{}).catch(err=>alert('تعذر تشغيل الكاميرا: '+err));
+  }).catch(err=>alert('تعذر الوصول للكاميرات: '+err));
+}
+function stopScanner(){
+  if(html5QrCode){ html5QrCode.stop().then(()=>html5QrCode.clear()).catch(()=>{}); }
+}
+
+/* ===================== الجدول اليومي للحضور ===================== */
+function statusFor(rec){
+  if(!rec) return {label:'غائب',cls:'absent'};
+  if(rec.morning_in || rec.evening_in) return {label:'حاضر',cls:'in'};
+  return {label:'غائب',cls:'absent'};
+}
+function renderAttendance(){
+  const date=document.getElementById('attDate').value || todayISO();
+  const tbody=document.getElementById('attTableBody');
+  tbody.innerHTML='';
+  DB.employees.forEach(e=>{
+    const rec=DB.attendance.find(a=>a.empId===e.id && a.date===date);
+    const st=statusFor(rec);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${e.name}</td><td>${e.job||''}</td>
+      <td>${rec?.morning_in||'-'}</td><td>${rec?.morning_out||'-'}</td>
+      <td>${rec?.evening_in||'-'}</td><td>${rec?.evening_out||'-'}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span></td>
+      <td>${rec?`<button class="btn red" onclick="deleteAttendance('${e.id}','${date}')">🗑️</button>`:'-'}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function deleteAttendance(empId,date){
+  if(!confirm('حذف سجل الحضور لهذا اليوم؟'))return;
+  DB.attendance=DB.attendance.filter(a=>!(a.empId===empId && a.date===date));
+  saveDB(DB); renderAttendance(); renderDashboard();
+}
+
+/* ===================== الغياب والعطل ===================== */
+function saveLeave(){
+  const empId=document.getElementById('lv_emp').value;
+  if(!empId){alert('اختر الموظف');return;}
+  const lv={
+    id:uid(), empId,
+    type:document.getElementById('lv_type').value,
+    start:document.getElementById('lv_start').value,
+    end:document.getElementById('lv_end').value,
+    note:document.getElementById('lv_note').value
+  };
+  DB.leaves.push(lv); saveDB(DB);
+  ['lv_start','lv_end','lv_note'].forEach(id=>document.getElementById(id).value='');
+  renderLeave(); renderDashboard();
+}
+function deleteLeave(id){
+  if(!confirm('حذف هذا السجل؟'))return;
+  DB.leaves=DB.leaves.filter(x=>x.id!==id);
+  saveDB(DB); renderLeave(); renderDashboard();
+}
+function renderLeave(){
+  refreshSelects();
+  const tbody=document.getElementById('leaveTableBody');
+  tbody.innerHTML='';
+  DB.leaves.forEach(lv=>{
+    const e=DB.employees.find(x=>x.id===lv.empId);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${e?e.name:'؟'}</td><td>${lv.type}</td><td>${frDate(lv.start)}</td><td>${frDate(lv.end)}</td><td>${lv.note||''}</td>
+      <td><button class="btn red" onclick="deleteLeave('${lv.id}')">🗑️</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ===================== لوحة المعلومات ===================== */
+function renderDashboard(){
+  document.getElementById('todayDateBox').textContent=frDate(todayISO());
+  document.getElementById('statTotal').textContent=DB.employees.length;
+  const date=todayISO();
+  const presentIds=new Set(DB.attendance.filter(a=>a.date===date && (a.morning_in||a.evening_in)).map(a=>a.empId));
+  document.getElementById('statPresent').textContent=presentIds.size;
+  const onLeaveToday=DB.leaves.filter(l=>l.start<=date && (!l.end || l.end>=date));
+  document.getElementById('statAbsent').textContent=onLeaveToday.filter(l=>l.type!=='مهمة عمل').length;
+  document.getElementById('statMission').textContent=onLeaveToday.filter(l=>l.type==='مهمة عمل').length;
+}
+
+/* ===================== طباعة ===================== */
+function printSection(elId, title){
+  const content=document.getElementById(elId).innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${title}</title>
+  <style>
+   body{font-family:Tahoma,Arial;padding:20px;}
+   h2{text-align:center;color:#312e81;}
+   table{width:100%;border-collapse:collapse;font-size:13px;}
+   th,td{border:1px solid #999;padding:6px;text-align:center;}
+   th{background:#4338ca;color:#fff;}
+  </style></head><body>
+  <h2>CBC Aoulef 2026 - ${title}</h2>
+  <p style="text-align:center;">${frDate(todayISO())}</p>
+  ${content}
+  <p style="text-align:center;margin-top:30px;font-weight:bold;">الرقابة الميزانياتية أولف</p>
+  </body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),400);
+}
+
+/* ===================== تصدير Word (HTML->.doc) ===================== */
+function exportTableAsWord(tableHtml, filename, title){
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+  <head><meta charset="utf-8"><title>${title}</title></head>
+  <body dir="rtl" style="font-family:Arial;">
+  <h2 style="text-align:center;color:#312e81;">CBC Aoulef 2026 - ${title}</h2>
+  <p style="text-align:center;">${frDate(todayISO())}</p>
+  <table border="1" style="border-collapse:collapse;width:100%;" cellpadding="5">${tableHtml}</table>
+  <p style="text-align:center;margin-top:20px;"><b>الرقابة الميزانياتية أولف</b></p>
+  </body></html>`;
+  const blob=new Blob(['\ufeff', html], {type:'application/msword'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download=filename+'.doc';
+  link.click();
+}
+function exportEmployeesWord(){ exportTableAsWord(document.getElementById('empTable').innerHTML,'سجل_الموظفين','سجل الموظفين'); }
+function exportAttendanceWord(){
+  const tbl=document.querySelector('#attTableWrap table').innerHTML;
+  exportTableAsWord(tbl,'الجدول_اليومي_للحضور','الجدول اليومي للحضور');
+}
+function exportLeaveWord(){
+  const tbl=document.querySelector('#leaveTableWrap table').innerHTML;
+  exportTableAsWord(tbl,'سجل_الغياب_والعطل','سجل الغياب والعطل');
+}
+
+/* ===================== تصدير PDF ===================== */
+function exportElementPDF(elId, filename, title){
+  const el=document.getElementById(elId);
+  html2canvas(el,{scale:2}).then(canvas=>{
+    const imgData=canvas.toDataURL('image/png');
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF('p','mm','a4');
+    const pageWidth=210;
+    const imgWidth=pageWidth-20;
+    const imgHeight=canvas.height*imgWidth/canvas.width;
+    pdf.setFontSize(14);
+    pdf.text(title, pageWidth/2, 12, {align:'center'});
+    pdf.addImage(imgData,'PNG',10,18,imgWidth,imgHeight);
+    pdf.save(filename+'.pdf');
+  });
+}
+function exportEmployeesPDF(){ exportElementPDF('empTableWrap','سجل_الموظفين','سجل الموظفين - CBC Aoulef 2026'); }
+function exportAttendancePDF(){ exportElementPDF('attTableWrap','الجدول_اليومي_للحضور','الجدول اليومي للحضور - CBC Aoulef 2026'); }
+function exportLeavePDF(){ exportElementPDF('leaveTableWrap','سجل_الغياب_والعطل','سجل الغياب والعطل - CBC Aoulef 2026'); }
+
+/* ===================== نسخ احتياطية ===================== */
+function exportDB(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='CBC_Aoulef_backup_'+todayISO()+'.json';
+  link.click();
+}
+function importDB(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      DB=JSON.parse(ev.target.result);
+      saveDB(DB);
+      alert('تم استيراد البيانات بنجاح');
+      renderEmployees(); refreshSelects(); renderAttendance(); renderLeave(); renderDashboard(); applyLogo();
+    }catch(err){ alert('ملف غير صالح'); }
+  };
+  reader.readAsText(file);
+}
+function resetAllData(){
+  DB={employees:[],attendance:[],leaves:[],logo:DB.logo};
+  saveDB(DB);
+  renderEmployees(); refreshSelects(); renderAttendance(); renderLeave(); renderDashboard();
+  alert('تم تصفير قاعدة البيانات');
+}
+
+/* ===================== تشغيل أولي ===================== */
+window.onload=function(){
+  applyLogo();
+  document.getElementById('attDate').value=todayISO();
+  refreshSelects();
+  renderEmployees();
+  renderDashboard();
+};
+</script>
+</body>
+</html>
